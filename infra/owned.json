@@ -1,0 +1,4 @@
+[
+  "azurerm_resource_group.lab",
+  "azurerm_resource_group_template_deployment.foundation"
+]

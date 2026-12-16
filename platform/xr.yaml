@@ -1,0 +1,11 @@
+apiVersion: labs.local/v1alpha1
+kind: SreSandbox
+metadata:
+  name: exercise
+  namespace: sre-workload
+spec:
+  crossplane:
+    compositionRef:
+      name: azure-repair-queue
+  scenario: healthy
+  runId: "${run_id}"

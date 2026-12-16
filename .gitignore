@@ -1,0 +1,15 @@
+.artifacts/
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+.env*
+.terraform/
+*.tfstate*
+*.tfvars*
+*.plan
+*.pem
+*.key
+*.crt
+*.log
+kubeconfig*

@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Recover a repair after the winning worker dies",
+    "output": "local.html",
+    "quality_profile": "showcase",
+    "feedback_links": false
+  },
+  "components": [
+    {
+      "id": "xr",
+      "type": "cloud",
+      "label": "Crossplane",
+      "sublabel": "SreSandbox XR"
+    },
+    {
+      "id": "drill",
+      "type": "database",
+      "label": "ConfigMap · drill",
+      "sublabel": "Run ID + scenario"
+    },
+    {
+      "id": "app",
+      "type": "backend",
+      "label": "Deployment · sandbox",
+      "sublabel": "Two repair workers"
+    },
+    {
+      "id": "queue",
+      "type": "messagebus",
+      "label": "Floci AZ · Queue",
+      "sublabel": "Repairs + poison"
+    },
+    {
+      "id": "blob",
+      "type": "database",
+      "label": "Floci AZ · Blob",
+      "sublabel": "Revision + job ID"
+    },
+    {
+      "id": "dead",
+      "type": "security",
+      "label": "Winner dies",
+      "sublabel": "After 7 → 8"
+    },
+    {
+      "id": "fleet",
+      "type": "database",
+      "label": "Floci AZ · Fleet",
+      "sublabel": "One durable outcome"
+    }
+  ],
+  "connections": [
+    {
+      "id": "edge-1",
+      "from": "xr",
+      "to": "drill",
+      "label": "Recreate",
+      "variant": "default"
+    },
+    {
+      "id": "edge-2",
+      "from": "xr",
+      "to": "app",
+      "label": "Owns",
+      "variant": "emphasis"
+    },
+    {
+      "id": "edge-3",
+      "from": "drill",
+      "to": "app",
+      "label": "Mount",
+      "variant": "default"
+    },
+    {
+      "id": "edge-4",
+      "from": "app",
+      "to": "queue",
+      "label": "Compete",
+      "variant": "default"
+    },
+    {
+      "id": "edge-5",
+      "from": "app",
+      "to": "blob",
+      "label": "Lease + ETag",
+      "variant": "default"
+    },
+    {
+      "id": "edge-6",
+      "from": "blob",
+      "to": "dead",
+      "label": "Before ack",
+      "variant": "security"
+    },
+    {
+      "id": "edge-7",
+      "from": "dead",
+      "to": "fleet",
+      "label": "Reconcile",
+      "variant": "emphasis"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Private kind cluster · azure-repair-queue",
+      "wraps": [
+        "xr",
+        "drill",
+        "app",
+        "queue",
+        "blob",
+        "dead",
+        "fleet"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Fence",
+      "items": [
+        "Write the job ID and revision together under a lease."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Recovery",
+      "items": [
+        "Break only the owned lease. Read the blob before retrying.",
+        "Worker two settles the job without a second write."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Bad input",
+      "items": [
+        "Quarantine the third delivery before deleting the message."
+      ]
+    }
+  ]
+}

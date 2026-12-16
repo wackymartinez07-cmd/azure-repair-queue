@@ -1,0 +1,7 @@
+{
+  "healthy": {"job_id": "healthy-1", "target": "healthy-api", "expected_revision": 7, "desired_revision": 8},
+  "crash": {"job_id": "crash-1", "target": "faulty-api", "expected_revision": 7, "desired_revision": 8},
+  "stale": {"job_id": "stale-1", "target": "faulty-api", "expected_revision": 7, "desired_revision": 9},
+  "collision": {"job_id": "crash-1", "target": "faulty-api", "expected_revision": 7, "desired_revision": 10},
+  "malformed": "{not a repair}"
+}

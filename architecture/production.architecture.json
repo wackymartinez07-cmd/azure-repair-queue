@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Production design — not deployed",
+    "output": "production.html",
+    "quality_profile": "showcase",
+    "feedback_links": false
+  },
+  "components": [
+    {
+      "id": "sender",
+      "type": "frontend",
+      "label": "Repair submitter",
+      "sublabel": "Authenticated job"
+    },
+    {
+      "id": "jobs",
+      "type": "messagebus",
+      "label": "Storage Queue",
+      "sublabel": "Backlog + retry"
+    },
+    {
+      "id": "workers",
+      "type": "backend",
+      "label": "Container Apps",
+      "sublabel": "Across zones"
+    },
+    {
+      "id": "identity",
+      "type": "security",
+      "label": "Managed identities",
+      "sublabel": "Private endpoints"
+    },
+    {
+      "id": "blob",
+      "type": "database",
+      "label": "Blob Storage",
+      "sublabel": "Lease + revision"
+    },
+    {
+      "id": "ledger",
+      "type": "database",
+      "label": "Table Storage",
+      "sublabel": "Job outcomes"
+    },
+    {
+      "id": "alarms",
+      "type": "external",
+      "label": "Azure Monitor",
+      "sublabel": "Poison runbook"
+    }
+  ],
+  "connections": [
+    {
+      "id": "edge-1",
+      "from": "sender",
+      "to": "jobs",
+      "label": "Enqueue",
+      "variant": "default"
+    },
+    {
+      "id": "edge-2",
+      "from": "jobs",
+      "to": "workers",
+      "label": "Redeliver",
+      "variant": "emphasis"
+    },
+    {
+      "id": "edge-3",
+      "from": "identity",
+      "to": "workers",
+      "label": "Authorize",
+      "variant": "security"
+    },
+    {
+      "id": "edge-4",
+      "from": "workers",
+      "to": "blob",
+      "label": "Fence",
+      "variant": "default"
+    },
+    {
+      "id": "edge-5",
+      "from": "blob",
+      "to": "ledger",
+      "label": "Reconcile",
+      "variant": "emphasis"
+    },
+    {
+      "id": "edge-6",
+      "from": "workers",
+      "to": "alarms",
+      "label": "Poison",
+      "variant": "default"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Production design — not deployed · azure-repair-queue",
+      "wraps": [
+        "sender",
+        "jobs",
+        "workers",
+        "identity",
+        "blob",
+        "ledger",
+        "alarms"
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Fence",
+      "items": [
+        "A lease and ETag protect the job ID and revision together."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Recovery",
+      "items": [
+        "After worker loss, rebuild the ledger from protected blobs.",
+        "Scale on backlog; watch transaction costs and poison age."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Objectives",
+      "items": [
+        "Settle 99% of valid repairs in five minutes. RTO: 10 min.",
+        "Lose no acknowledged jobs."
+      ]
+    }
+  ]
+}

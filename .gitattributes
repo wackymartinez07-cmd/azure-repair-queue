@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.svg text linguist-generated=true
+*.html text linguist-generated=true
+uv.lock text linguist-generated=true
